@@ -1,0 +1,29 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - ${ADBREW_CODEBASE_PATH}/db/:/data/db
+
+  api:
+    build: .
+    command: bash -c "cd /src/rest && python manage.py runserver 0.0.0.0:8000"
+    depends_on:
+      - mongo
+    ports:
+      - "8000:8000"
+    volumes:
+      - ${ADBREW_CODEBASE_PATH}/tmp:/tmp
+      - ${ADBREW_CODEBASE_PATH}:/src
+
+  app:
+    build: .
+    command: bash -c "cd /src/app && yarn install && yarn start"
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ${ADBREW_CODEBASE_PATH}:/src
